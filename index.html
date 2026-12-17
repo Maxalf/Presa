@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#14161a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Presa — allenamento per l'arrampicata</title>
+<meta name="claude:search" content="App di allenamento per l'arrampicata sportiva con piano di trave (hangboard), trazioni, core e mobilità tratto da studi scientifici. Si spuntano gli esercizi, si avvia un timer a schermo intero con guida vocale e si registrano carichi e tempi. Calendario, grafici dei progressi e obiettivi adattivi; ogni esercizio ha una scheda informativa con fonti. Simile a un interval timer o a un'app per fingerboard.">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--r:14px;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+[data-theme=dark]{--bg:#14161a;--card:#1e2127;--line:#2c3038;--fg:#eceef2;--muted:#8d94a1;--accent:#f2a33a;--ok:#4cc38a;--bad:#ef5b5b;--rest:#3b82c4}
+[data-theme=light]{--bg:#f5f5f2;--card:#fff;--line:#e2e2dc;--fg:#1b1d21;--muted:#6b7280;--accent:#d97a06;--ok:#1f9d63;--bad:#d33b3b;--rest:#2f6fb0}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--fg)}
+body{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
+body.noscroll{overflow:hidden}
+header{display:flex;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 16px 6px}
+header h1{font-size:20px;margin:0;letter-spacing:.3px}header h1 b{color:var(--accent)}
+main{max-width:640px;margin:0 auto;padding:6px 14px 20px}
+button,select,input,textarea{font:inherit;color:inherit}
+button{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer}
+button:disabled{opacity:.4}
+button.ghost{background:transparent}button.danger{color:var(--bad)}
+button.big{background:var(--accent);color:#1b1306;border:0;font-weight:700;padding:13px 18px;border-radius:12px}
+button.wide{width:100%;margin:5px 0;display:block}button.left{text-align:left}
+button.small{padding:5px 9px;font-size:13px}
+select,input,textarea{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 10px;width:100%}
+.row{display:flex;gap:8px;align-items:center;margin:8px 0}.row.between{justify-content:space-between}.row.end{justify-content:flex-end}
+.row select{flex:1}.grow{flex:1;min-width:0}
+.sub{color:var(--muted);font-size:13px}.center{text-align:center}
+h3{margin:4px 0 10px;font-size:18px}h4{margin:14px 0 6px}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin:6px 0 10px;scrollbar-width:none}
+.tabs button{white-space:nowrap;border-radius:20px;padding:7px 14px}.tabs button.on{background:var(--fg);color:var(--bg);font-weight:600}
+.banner{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:var(--r);padding:9px 12px;margin-bottom:10px;font-size:14px;cursor:pointer}
+.list{list-style:none;padding:0;margin:0}
+.list li{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:10px;margin-bottom:8px}
+.list li.off{opacity:.45}.nm{font-weight:600}.list .sub{margin-top:2px}
+.chk input{display:none}.chk span{display:block;width:26px;height:26px;border-radius:8px;border:2px solid var(--muted)}
+.chk input:checked+span{background:var(--accent);border-color:var(--accent);box-shadow:inset 0 0 0 4px var(--card)}
+button.i{width:34px;height:34px;border-radius:50%;padding:0;font-weight:700;font-style:italic;font-family:Georgia,serif;font-size:17px;color:var(--accent);border-color:var(--accent);flex:none}
+.mv{display:flex;flex-direction:column;gap:2px}.mv button{padding:1px 7px;font-size:11px;line-height:1.4}
+.start{position:sticky;bottom:calc(70px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 30%);padding:18px 0 4px;text-align:center}
+.start .big{width:100%;font-size:18px;margin-top:6px}
+nav.nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav.nav button{flex:1;border:0;border-radius:0;background:none;padding:9px 0 8px;font-size:12px;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px}
+nav.nav button i{font-style:normal;font-size:20px}nav.nav button.on{color:var(--accent)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px;margin:10px 0}
+details.card summary,details summary{cursor:pointer;font-weight:600;padding:4px 0}
+details{border-top:1px solid var(--line);padding:6px 0}details[open] summary{margin-bottom:4px}
+.fld{display:flex;align-items:center;gap:8px;margin:8px 0}.fld>span{flex:1;font-size:14px}.fld>em{font-style:normal;color:var(--muted);width:24px;font-size:13px}
+.fld>input,.fld>select{flex:1.2}.fld.col{flex-direction:column;align-items:stretch}.fld.col>span{font-weight:600}
+.num{display:flex;flex:1.2}.num input{text-align:center;border-radius:0;border-left:0;border-right:0;min-width:0}.num button{padding:8px 12px}.num button:first-child{border-radius:10px 0 0 10px}.num button:last-child{border-radius:0 10px 10px 0}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}.sw:last-child{border:0}
+.sw small{display:block;color:var(--muted)}.sw input{display:none}
+.sw span{width:46px;height:28px;border-radius:14px;background:var(--line);position:relative;flex:none;transition:.2s}
+.sw span:after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s}
+.sw input:checked+span{background:var(--ok)}.sw input:checked+span:after{left:21px}
+.filebtn{display:block;text-align:center;border:1px solid var(--line);border-radius:10px;padding:10px;margin:5px 0;cursor:pointer}.filebtn input{display:none}
+/* sheet */
+#sheet{position:fixed;inset:0;background:#0009;display:none;z-index:60;align-items:flex-end;justify-content:center}
+#sheet.show{display:flex}
+#sheetBody{background:var(--bg);width:100%;max-width:640px;max-height:88vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px 16px calc(20px + env(safe-area-inset-bottom));animation:up .2s}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+#sheetBody p,#sheetBody li{line-height:1.5;font-size:15px}#sheetBody ul{padding-left:20px}
+.ill{width:100%;max-height:220px;display:block;margin:6px auto 4px;background:var(--card);border-radius:12px;padding:6px}
+.refl{color:var(--accent);text-decoration:none;font-size:.85em;white-space:nowrap}
+.srcs{padding-left:20px;font-size:13px;color:var(--muted)}.srcs a{color:var(--accent)}
+dialog{border:1px solid var(--line);border-radius:16px;background:var(--bg);color:var(--fg);max-width:360px;width:90%}dialog::backdrop{background:#0008}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%) translateY(20px);background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:20px;opacity:0;transition:.25s;z-index:99;pointer-events:none}
+#toast.show{opacity:1;transform:translateX(-50%)}
+/* calendario */
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.wd{text-align:center;color:var(--muted);font-size:12px}
+.day{aspect-ratio:1;padding:4px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;font-size:14px;border-radius:10px}
+.day.today{border-color:var(--accent)}.day.sel{background:var(--fg);color:var(--bg)}
+.day i{display:flex;gap:2px;font-style:normal;font-size:10px;min-height:9px;flex-wrap:wrap;justify-content:center}
+.day b,.legend b{display:inline-block;width:7px;height:7px;border-radius:50%}
+.dw{background:var(--ok)}.dt{background:var(--accent)}.mt{border:1.5px solid var(--rest);background:transparent!important;width:8px!important;height:8px!important}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:10px 0}.legend b{margin-right:4px}
+.mini{margin:6px 0;padding-left:18px;font-size:14px}
+/* stats */
+.kpi{display:flex;gap:8px;margin:8px 0}.kpi>div{flex:1;background:var(--bg);border-radius:10px;padding:8px;text-align:center}
+.kpi.big>div{background:var(--card);border:1px solid var(--line)}.kpi small{display:block;color:var(--muted);font-size:11px}.kpi b{font-size:20px}
+.pbar{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin:6px 0}.pbar i{display:block;height:100%;background:var(--accent)}
+.chart{width:100%;margin-top:6px}.chart .ax{stroke:var(--line)}.chart .ln{fill:none;stroke:var(--accent);stroke-width:2.5}.chart .pt{fill:var(--accent)}
+.chart .gl{stroke:var(--ok);stroke-dasharray:5 5;stroke-width:1.5}.chart .gp{fill:none;stroke:var(--ok);stroke-width:2}.chart .tl{fill:var(--muted);font-size:10px}
+.weeks{display:flex;gap:10px;height:90px;align-items:flex-end;margin:10px 0}.weeks>div{flex:1;display:flex;flex-direction:column;align-items:center;height:100%;justify-content:flex-end;gap:3px}
+.weeks i{width:100%;background:var(--line);border-radius:6px 6px 2px 2px;min-height:3px}.weeks i.ok{background:var(--ok)}.weeks small{color:var(--muted);font-size:11px}
+/* timer */
+#timer{position:fixed;inset:0;z-index:50;display:none;background:var(--bg);overflow:auto}
+#timer.show{display:block}
+#timer[data-kind=work]{background:color-mix(in srgb,var(--accent) 22%,var(--bg))}
+#timer[data-kind=rest]{background:color-mix(in srgb,var(--rest) 22%,var(--bg))}
+#tBody{max-width:560px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;padding:calc(10px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom))}
+.tTop{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--muted)}
+.tProg{flex:1;height:5px;background:#8884;border-radius:3px;overflow:hidden}.tProg i{display:block;height:100%;background:var(--fg)}
+.tb{width:38px;height:38px;padding:0;border-radius:50%;background:#0002;border:0}
+.tEx{font-size:clamp(22px,6vw,32px);font-weight:800;text-align:center;margin-top:14px}
+.tMeta{text-align:center;color:var(--muted);margin-top:4px;min-height:20px}
+.ring{position:relative;width:min(78vw,52vh,380px);aspect-ratio:1;margin:14px auto 6px}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}.ring circle{fill:none;stroke-width:14}
+.ring .trk{stroke:#8883}.ring .bar{stroke:var(--fg);stroke-linecap:round;transition:stroke-dashoffset .1s linear}
+#timer[data-kind=work] .bar{stroke:var(--accent)}#timer[data-kind=rest] .bar{stroke:var(--rest)}
+.rc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px}
+.rc .lbl{text-transform:uppercase;letter-spacing:2px;font-size:14px;font-weight:700}
+.rc .num{font-size:min(24vw,15vh,130px);font-weight:800;font-variant-numeric:tabular-nums;line-height:1}
+.rc .tg{font-size:13px;color:var(--muted);margin-top:6px}
+.tNext{text-align:center;color:var(--muted);min-height:22px}
+.tCtl{display:flex;gap:10px;justify-content:center;margin-top:12px}
+.tCtl button{flex:1;max-width:150px;padding:16px 8px;font-size:18px;border-radius:16px}
+.tCtl button.main{background:var(--fg);color:var(--bg);font-weight:800;max-width:170px;border:0}
+.tCtl.small button{padding:9px 6px;font-size:14px;background:transparent}
+.done{display:flex;flex-direction:column;gap:6px;padding-top:20px}.done .big{margin-top:10px}
+.logrow{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px}
+</style>
+</head>
+<body>
+<header><h1>Pre<b>sa</b></h1><span class="sub">allenamento per l'arrampicata</span></header>
+<main id="main"></main>
+<nav class="nav">
+ <button data-t="train" class="on" onclick="setTab('train')"><i>🧗</i>Allenamento</button>
+ <button data-t="cal" onclick="setTab('cal')"><i>📅</i>Calendario</button>
+ <button data-t="stats" onclick="setTab('stats')"><i>📈</i>Progressi</button>
+ <button data-t="set" onclick="setTab('set')"><i>⚙️</i>Impostazioni</button>
+</nav>
+<div id="timer"><div id="tBody"></div></div>
+<div id="sheet"><div id="sheetBody"></div></div>
+<dialog id="dlg"></dialog>
+<div id="toast"></div>
+<script>
+/* ===== Fonti (letteratura scientifica) ===== */
+const SOURCES = {
+  lopez2019: { c: "López-Rivera E, González-Badillo JJ (2019). Comparison of the effects of three hangboard strength and endurance training programs on grip endurance in sport climbers. J Hum Kinet 66:183–195.", u: "https://pmc.ncbi.nlm.nih.gov/articles/PMC6458579/" },
+  devise2022: { c: "Devise M, Lechaptois C, Berton E, Vigouroux L (2022). Effects of different hangboard training intensities on finger grip strength, stamina, and endurance. Front Sports Act Living 4:862782.", u: "https://doi.org/10.3389/fspor.2022.862782" },
+  hermans2022: { c: "Hermans E, Saeterbakken AH, Vereide V, Nord ISO, Stien N, Andersen V (2022). The effects of 10 weeks hangboard training on climbing specific maximal strength, explosive strength, and finger endurance. Front Sports Act Living 4:888158.", u: "https://doi.org/10.3389/fspor.2022.888158" },
+  stien2023: { c: "Stien N, Riiser A, Shaw MP, Saeterbakken AH, Andersen V (2023). Effects of climbing- and resistance-training on climbing-specific performance: a systematic review and meta-analysis. Biol Sport 40(1):179–191.", u: "https://doi.org/10.5114/biolsport.2023.113295" },
+  saeter2024: { c: "Saeterbakken AH, Stien N, Pedersen H, et al. (2024). The connection between resistance training, climbing performance, and injury prevention. Sports Med Open 10:10.", u: "https://doi.org/10.1186/s40798-024-00677-w" },
+  saeter2018: { c: "Saeterbakken AH, Loken E, Scott S, Hermans E, Vereide VA, Andersen V (2018). Effects of ten weeks dynamic or isometric core training on climbing performance among highly trained climbers. PLoS ONE 13(10):e0203766.", u: "https://doi.org/10.1371/journal.pone.0203766" },
+  schweizer2001: { c: "Schweizer A (2001). Biomechanical properties of the crimp grip position in rock climbers. J Biomech 34(2):217–223.", u: "https://doi.org/10.1016/s0021-9290(00)00184-6" },
+  schoffl2009: { c: "Schöffl I, Oppelt K, Jüngert J, Schweizer A, Neuhuber W, Schöffl V (2009). The influence of the crimp and slope grip position on the finger pulley system. J Biomech 42(13):2183–2187.", u: "https://pubmed.ncbi.nlm.nih.gov/19665129/" },
+  vigouroux2006: { c: "Vigouroux L, Quaine F, Labarre-Vila A, Moutet F (2006). Estimation of finger muscle tendon tensions and pulley forces during specific sport climbing grip techniques. J Biomech 39:2583–2592.", u: "https://hal.science/hal-00372241" },
+  peerj2023: { c: "Studio sEMG su dead-hang massimali in CRIMP, SLOPE e SLOPER su 25 climber (2023). PeerJ 11:e15464.", u: "https://peerj.com/articles/15464" },
+  crowley2012: { c: "Crowley TP (2012). The flexor tendon pulley system and rock climbing. J Hand Microsurg 4(1):25–29.", u: "https://pmc.ncbi.nlm.nih.gov/articles/PMC3371120/" },
+  ikeda2009: { c: "Ikeda ER, Borg A, Brown D, Malouf J, Showers KM, Li S (2009). The Valsalva maneuver revisited: the influence of voluntary breathing on isometric muscle strength. J Strength Cond Res 23(1):127–132.", u: "https://pmc.ncbi.nlm.nih.gov/articles/PMC2883611/" },
+  narloch1995: { c: "Narloch JA, Brandstater ME (1995). Influence of breathing technique on arterial blood pressure during heavy weight lifting. Arch Phys Med Rehabil 76(5):457–462.", u: "https://doi.org/10.1016/s0003-9993(95)80578-8" },
+  hackett2013: { c: "Hackett DA, Chow CM (2013). The Valsalva maneuver: its effect on intra-abdominal pressure and safety issues during resistance exercise. J Strength Cond Res 27(8):2338–2345.", u: "https://doi.org/10.1519/JSC.0b013e31827de07d" },
+  spiering2021: { c: "Spiering BA, Mujika I, Sharp MA, Foulis SA (2021). Maintaining physical performance: the minimal dose of exercise needed to preserve endurance and strength over time. J Strength Cond Res 35(5):1449–1458.", u: "https://doi.org/10.1519/jsc.0000000000003964" },
+  flex2020: { c: "Studio sulla flessibilità in arrampicata sportiva: straddle sit/stand correlati al livello (2020). Int J Environ Res Public Health.", u: "https://pmc.ncbi.nlm.nih.gov/articles/PMC7178254/" },
+  draper2009: { c: "Draper N, Brent S, Hodgson C, Blackwell G (2009). Flexibility assessment and the role of flexibility as a determinant of performance in rock climbing. Int J Perform Anal Sport 9(1):67–89.", u: "https://ideas.repec.org/a/taf/rpanxx/v9y2009i1p67-89.html" }
+};
+
+/* Blocchi di testo riutilizzati */
+const TXT = {
+  breathIso: `<p>Non esistono studi specifici sulla respirazione durante le sospensioni al trave. Le indicazioni vengono dagli studi sull'esercizio isometrico e di forza in generale:</p>
+<ul><li><b>Respira in modo continuo, senza trattenere il fiato a glottide chiusa (Valsalva).</b> Sollevare carichi pesanti respirando a glottide aperta ha ridotto i picchi di pressione arteriosa <span class="ref">[narloch1995]</span>.</li>
+<li>Con sforzi massimali isometrici, l'<b>espirazione forzata</b> ha dato una forza di picco non inferiore alla Valsalva. Gli autori la raccomandano al suo posto per il minore rischio cardiovascolare <span class="ref">[ikeda2009]</span>.</li>
+<li>Sopra circa l'80% della forza massima una <b>breve</b> Valsalva è praticamente inevitabile <span class="ref">[hackett2013]</span>: non prolungarla per tutta la sospensione.</li></ul>
+<p><i>In pratica:</i> inspira prima di caricare, espira lentamente mentre carichi la presa, poi continua a respirare in modo regolare fino alla fine.</p>`,
+  breathDyn: `<p>Per gli esercizi dinamici le indicazioni sono quelle generali per l'allenamento di forza, non specifiche per l'arrampicata:</p>
+<ul><li>Espira durante la fase di sforzo (la salita), inspira nella fase di ritorno.</li>
+<li>Evita apnee prolungate a glottide chiusa: aumentano i picchi di pressione arteriosa <span class="ref">[narloch1995]</span> <span class="ref">[hackett2013]</span>. L'espirazione forzata è un'alternativa più sicura alla Valsalva <span class="ref">[ikeda2009]</span>.</li></ul>`,
+  breathHold: `<p>Nelle tenute isometriche del core respira in modo continuo e non trattenere il fiato <span class="ref">[narloch1995]</span> <span class="ref">[ikeda2009]</span>. Lo studio sul core training dei climber non dà indicazioni sulla respirazione <span class="ref">[saeter2018]</span>.</p>`,
+  grip: `<p><b>Le tre prese (definizioni di Schweizer, 2001)</b> <span class="ref">[schweizer2001]</span>:</p>
+<ul><li><b>Open hand / slope:</b> articolazione interfalangea prossimale (PIP) quasi estesa, distale (DIP) flessa.</li>
+<li><b>Crimp (arcuata):</b> PIP flessa a circa 90°, DIP estesa o iperestesa.</li>
+<li><b>Half crimp (mezza arcuata):</b> forma intermedia, PIP a circa 90° ma DIP non iperestesa e pollice passivo. È la presa usata nei test e negli allenamenti degli studi <span class="ref">[lopez2019]</span> <span class="ref">[hermans2022]</span>.</li></ul>
+<p><b>Perché evitare la full crimp sul trave:</b> su dita di cadavere le forze sulle pulegge sono risultate più alte in crimp (A2 ≈ 287 N, A4 ≈ 226 N) che in slope (A2 ≈ 121 N, A4 ≈ 103 N), a parità di forza nel tendine. La rottura della A4 si è verificata solo in crimp <span class="ref">[schoffl2009]</span>. In vivo, il "bowstringing" del tendine flessore profondo è risultato massimo in crimp e minore in slope <span class="ref">[schweizer2001]</span>. Le dita sono la sede di circa il 40% degli infortuni da arrampicata, e la metà di questi riguarda le pulegge <span class="ref">[crowley2012]</span>.</p>
+<p>López-Rivera e González-Badillo hanno scelto la <b>half crimp</b> perché è la presa più usata sulle prese piccole ed è più sicura della full crimp <span class="ref">[lopez2019]</span>. Devise et al. alternavano slope e half crimp <span class="ref">[devise2022]</span>.</p>
+<p><b>Posizionamento:</b> 4 dita sulla presa, polpastrelli sul bordo, pollice passivo (non sopra l'indice). A parità di carico, il crimp attiva di più il flessore superficiale (FDS) dello slope <span class="ref">[peerj2023]</span>. Alternare le prese allena quindi componenti diverse.</p>
+<p><b>Se la presa si apre per la fatica, fermati:</b> l'apertura delle dita sotto carico produce un carico eccentrico sui flessori <span class="ref">[peerj2023]</span>.</p>`,
+  hangPosture: `<p><b>Postura nella sospensione (protocollo dei test):</b> braccia completamente estese, pollici passivi, magnesite sulle dita. Si piegano le gambe per caricare le dita solo quando il timer parte <span class="ref">[hermans2022]</span>. Il carico va aumentato in modo graduale, senza strappi.</p>`
+};
+
+/* ===== Illustrazioni (schemi originali) ===== */
+function finger(pts, col) {
+  const p = pts.map(a => a.join(",")).join(" ");
+  return `<polyline points="${p}" fill="none" stroke="${col}" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>` +
+    pts.slice(0, 3).map(a => `<circle cx="${a[0]}" cy="${a[1]}" r="4.5" fill="var(--bg)"/>`).join("");
+}
+const EDGE = `<rect x="88" y="100" width="70" height="40" rx="3" fill="var(--muted)" opacity=".55"/>`;
+function gripPanel(title, pts, note, col, warn) {
+  return `<g>${EDGE}<rect x="-6" y="${pts[0][1] - 16}" width="32" height="32" rx="10" fill="${col}" opacity=".35"/>${finger(pts, col)}
+  <text x="80" y="162" text-anchor="middle" font-size="13" font-weight="700" fill="var(--fg)">${title}</text>
+  <text x="80" y="179" text-anchor="middle" font-size="10.5" fill="var(--muted)">${note}</text>
+  ${warn ? `<text x="140" y="24" font-size="20" fill="var(--bad)">⚠</text>` : ""}</g>`;
+}
+const SVG = {
+  grips: () => `<svg viewBox="-8 0 488 190" class="ill">
+  <g transform="translate(0,0)">${gripPanel("Open / slope", [[20, 50], [62, 60], [95, 78], [110, 100]], "PIP estesa · DIP flessa", "var(--ok)")}</g>
+  <g transform="translate(160,0)">${gripPanel("Half crimp", [[20, 40], [72, 46], [92, 82], [100, 100]], "PIP ≈ 90° · pollice passivo", "var(--accent)")}</g>
+  <g transform="translate(320,0)">${gripPanel("Full crimp", [[20, 44], [78, 30], [84, 76], [104, 100]], "DIP iperestesa · evitare", "var(--bad)", true)}</g>
+  <text x="240" y="12" text-anchor="middle" font-size="10" fill="var(--muted)">Schema laterale di un dito sul bordo della presa (MCP → PIP → DIP → polpastrello)</text></svg>`,
+  hang: (bent) => `<svg viewBox="0 0 240 252" class="ill">
+  <rect x="50" y="14" width="140" height="18" rx="4" fill="var(--muted)" opacity=".55"/>
+  <g stroke="var(--fg)" stroke-width="6" stroke-linecap="round" fill="none">
+  ${bent ? `<path d="M90 32 L82 70 L100 92"/><path d="M150 32 L158 70 L140 92"/>` : `<path d="M92 32 L100 92"/><path d="M148 32 L140 92"/>`}
+  <path d="M100 92 L120 96 L140 92"/><path d="M120 96 L120 160"/>
+  <path d="M120 160 L104 196 L112 226"/><path d="M120 160 L136 196 L128 226"/></g>
+  <circle cx="120" cy="${bent ? 66 : 74}" r="15" fill="var(--fg)"/>
+  <text x="120" y="246" text-anchor="middle" font-size="11" fill="var(--accent)">${bent ? "gomiti ≈ 90° · spalle attive" : "braccia estese · pollici passivi"}</text></svg>`,
+  pullup: () => `<svg viewBox="0 0 240 240" class="ill">
+  <rect x="40" y="14" width="160" height="10" rx="4" fill="var(--muted)" opacity=".55"/>
+  <g stroke="var(--fg)" stroke-width="6" stroke-linecap="round" fill="none">
+  <path d="M84 24 L76 56 L98 70"/><path d="M156 24 L164 56 L142 70"/><path d="M98 70 L120 72 L142 70"/>
+  <path d="M120 72 L120 140"/><path d="M120 140 L108 180 L116 214"/><path d="M120 140 L132 180 L124 214"/></g>
+  <circle cx="120" cy="38" r="14" fill="var(--fg)"/>
+  <path d="M200 160 v-60" stroke="var(--accent)" stroke-width="3" marker-end="url(#ar)"/>
+  <defs><marker id="ar" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M0 8 L4 0 L8 8z" fill="var(--accent)"/></marker></defs>
+  <text x="200" y="176" text-anchor="middle" font-size="10" fill="var(--accent)">espira</text></svg>`,
+  plank: () => `<svg viewBox="0 0 260 140" class="ill">
+  <line x1="10" y1="112" x2="250" y2="112" stroke="var(--muted)" stroke-width="2"/>
+  <g stroke="var(--fg)" stroke-width="6" stroke-linecap="round" fill="none">
+  <path d="M70 112 L96 112 L96 72"/><path d="M96 72 L178 86"/><path d="M178 86 L200 112 L236 112"/></g>
+  <circle cx="74" cy="66" r="13" fill="var(--fg)"/>
+  <text x="140" y="40" text-anchor="middle" font-size="10" fill="var(--accent)">spalle–bacino–ginocchia in linea</text></svg>`,
+  sideplank: () => `<svg viewBox="0 0 260 140" class="ill">
+  <line x1="10" y1="112" x2="250" y2="112" stroke="var(--muted)" stroke-width="2"/>
+  <g stroke="var(--fg)" stroke-width="6" stroke-linecap="round" fill="none">
+  <path d="M60 112 L84 112 L84 78"/><path d="M84 78 L172 92"/><path d="M172 92 L224 112"/><path d="M90 78 L120 56"/></g>
+  <circle cx="72" cy="58" r="13" fill="var(--fg)"/>
+  <text x="150" y="40" text-anchor="middle" font-size="10" fill="var(--accent)">su gomito · bacino sollevato</text></svg>`,
+  straddle: () => `<svg viewBox="0 0 240 180" class="ill">
+  <line x1="10" y1="150" x2="230" y2="150" stroke="var(--muted)" stroke-width="2"/>
+  <g stroke="var(--fg)" stroke-width="6" stroke-linecap="round" fill="none">
+  <path d="M120 92 L40 148"/><path d="M120 92 L200 148"/><path d="M120 92 L120 44"/><path d="M120 60 L92 80 M120 60 L148 80"/></g>
+  <circle cx="120" cy="30" r="13" fill="var(--fg)"/>
+  <path d="M120 98 v46" stroke="var(--accent)" stroke-width="2" stroke-dasharray="4 4"/>
+  <text x="120" y="172" text-anchor="middle" font-size="10" fill="var(--accent)">gambe tese · distanza pube–suolo</text></svg>`,
+  wall: () => `<svg viewBox="0 0 240 200" class="ill">
+  <path d="M150 10 L210 190" stroke="var(--muted)" stroke-width="5"/>
+  <g stroke="var(--fg)" stroke-width="6" stroke-linecap="round" fill="none">
+  <path d="M160 40 L130 60"/><path d="M170 66 L134 72"/><path d="M132 66 L110 120"/><path d="M110 120 L150 132 L178 140"/><path d="M110 120 L120 160 L190 172"/></g>
+  <circle cx="118" cy="52" r="12" fill="var(--fg)"/>
+  <text x="64" y="26" text-anchor="middle" font-size="10" fill="var(--accent)">ginocchio verso l'appoggio</text></svg>`,
+  warm: () => `<svg viewBox="0 0 240 140" class="ill">
+  <g stroke="var(--fg)" stroke-width="6" stroke-linecap="round" fill="none">
+  <path d="M120 50 L120 100"/><path d="M120 100 L106 134 M120 100 L134 134"/><path d="M120 60 L90 40 M120 60 L150 40"/></g>
+  <circle cx="120" cy="36" r="12" fill="var(--fg)"/>
+  <g stroke="var(--accent)" stroke-width="2.5" fill="none"><path d="M70 40 a18 18 0 1 1 6 22"/><path d="M170 40 a18 18 0 1 0 -6 22"/></g>
+  <text x="120" y="14" text-anchor="middle" font-size="10" fill="var(--accent)">collo · spalle · braccia · polsi · dita</text></svg>`,
+  none: () => ""
+};
+
+/* ===== Libreria esercizi =====
+ type: timed (countdown) | reps (esegui e premi Fatto) | stopwatch (cronometro fino a Stop)
+ metric: tag usato dai goals (maxhang %BW, deadhang tempo)  */
+const DEFAULT_EXERCISES = [
+  { id: "warm_gen", name: "Riscaldamento generale", svg: "warm", log: null,
+    p: { type: "timed", sets: 1, reps: 1, work: 120, restRep: 0, restSet: 0, restAfter: 10, edge: null, target: "" },
+    info: { desc: `<p>Mobilizzazione generale di collo, spalle, braccia, polsi e dita prima delle sospensioni, come nel protocollo di López-Rivera e González-Badillo <span class="ref">[lopez2019]</span>. Lo studio non specifica la durata: 2 minuti è una scelta pratica, modificabile.</p><p>Esempi: circonduzioni delle spalle, rotazioni dei polsi, apertura e chiusura energica delle mani.</p>`,
+      breath: `<p>Respirazione libera e regolare.</p>`, grip: "", safety: "", src: ["lopez2019"] } },
+  { id: "warm_hang", name: "Sospensioni di riscaldamento", svg: "hang", log: null,
+    p: { type: "timed", sets: 1, reps: 4, work: 10, restRep: 30, restSet: 0, restAfter: 60, edge: 20, target: "Carico crescente fino a quello di lavoro" },
+    info: { desc: `<p>Prima delle MaxHangs, López-Rivera e González-Badillo facevano <b>3–5 serie di sospensioni da 10 s</b>, aggiungendo peso o riducendo la presa progressivamente fino al carico della seduta. Prima dei test usavano sospensioni da 10 a 20 s su una presa da 15–20 mm <span class="ref">[lopez2019]</span>.</p><p>Il recupero tra le sospensioni (30 s) non è indicato nello studio: è una scelta pratica.</p>${TXT.hangPosture}`,
+      breath: TXT.breathIso, grip: TXT.grip, safety: "", src: ["lopez2019", "hermans2022"] } },
+  { id: "maxhang", name: "MaxHangs (forza massima dita)", svg: "hang", log: "load", metric: "maxhang",
+    p: { type: "timed", sets: 3, reps: 1, work: 10, restRep: 0, restSet: 180, restAfter: 120, edge: 18, target: "Carico che lasci ~3 s di margine" },
+    info: { desc: `<p><b>Protocollo MaxHangs</b> <span class="ref">[lopez2019]</span>: sospensioni da <b>10 s</b> su una presa da <b>18 mm</b> in half crimp, con un carico aggiunto tale che la sospensione massima possibile sia di circa 13 s (cioè <b>3 s di margine</b> prima del cedimento). Recupero di <b>3 min</b> tra le serie.</p>
+<p><b>Progressione nelle 8 settimane:</b> 3 serie (sett. 1 e 5), 4 serie (sett. 2 e 6), 5 serie (sett. 3, 4, 7, 8). Due sedute a settimana. Nelle settimane 5–8 lo studio passava dalla zavorra a prese più piccole senza peso aggiunto.</p>
+<p><b>Risultati di riferimento:</b> resistenza della presa +34% dopo 8 settimane <span class="ref">[lopez2019]</span>. In un altro RCT, sforzi massimali due volte a settimana hanno aumentato la forza massima delle dita di circa il 14% in 4 settimane <span class="ref">[devise2022]</span>.</p>
+<p>La "riserva" di secondi è proposta anche nella review di Saeterbakken et al., per esempio 2 s di riserva dopo 10 s di lavoro <span class="ref">[saeter2024]</span>.</p>${TXT.hangPosture}`,
+      breath: TXT.breathIso, grip: TXT.grip,
+      safety: `<p>Il lavoro ad alta intensità al trave andrebbe limitato nei principianti e negli intermedi <span class="ref">[saeter2024]</span>. Se la presa si apre o senti dolore alle dita, interrompi.</p>`,
+      src: ["lopez2019", "devise2022", "saeter2024", "hermans2022", "schweizer2001", "schoffl2009"] } },
+  { id: "inthang", name: "IntHangs (resistenza dita)", svg: "hang", log: "load",
+    p: { type: "timed", sets: 3, reps: 4, work: 10, restRep: 5, restSet: 60, restAfter: 120, edge: 14, target: "Presa su cui reggi ~30 s alla prima seduta" },
+    info: { desc: `<p><b>Protocollo IntHangs</b> <span class="ref">[lopez2019]</span>: <b>10 s di sospensione, 5 s di pausa</b>, 4 ripetizioni per serie, <b>1 min</b> tra le serie, senza peso aggiunto. Il carico si regola con la profondità della presa: alla prima seduta va scelta una presa su cui si resiste circa 30 s. Si cambia presa tra le serie in modo da arrivare vicino al cedimento nell'ultima ripetizione.</p>
+<p><b>Progressione:</b> 3 serie (sett. 1 e 5), 4 (sett. 2 e 6), 5 (sett. 3, 4, 7, 8). Nella seconda fase, 5 ripetizioni per serie.</p>
+<p><b>Risultati di riferimento:</b> resistenza della presa +25% a 4 settimane e +45% a 8 settimane <span class="ref">[lopez2019]</span>.</p>${TXT.hangPosture}`,
+      breath: TXT.breathIso, grip: TXT.grip, safety: "", src: ["lopez2019"] } },
+  { id: "f80", name: "Sospensioni intermittenti all'80%", svg: "hang", log: "load",
+    p: { type: "timed", sets: 3, reps: 12, work: 10, restRep: 6, restSet: 480, restAfter: 120, edge: 12, target: "80% della forza massima" },
+    info: { desc: `<p><b>Protocollo F80</b> <span class="ref">[devise2022]</span>: sospensione a due mani di <b>10 s</b> e <b>6 s</b> di pausa, all'<b>80%</b> della forza massima delle dita (MFS), su una presa da <b>12 mm</b>. Fino a 12 ripetizioni (la serie si ferma quando non si riesce più a mantenere il 70%). <b>3 serie</b> con <b>8 min</b> di recupero, 2 volte a settimana per 4 settimane.</p>
+<p><b>Risultati:</b> forza massima +12%, con miglioramenti anche di stamina ed endurance. È stata l'intensità con l'effetto più ampio sulle tre capacità <span class="ref">[devise2022]</span>.</p><p>Per scaricare peso si usano i piedi a terra o una carrucola; per aggiungerlo, la zavorra.</p>${TXT.hangPosture}`,
+      breath: TXT.breathIso, grip: TXT.grip, safety: "", src: ["devise2022"] } },
+  { id: "pullup_heavy", name: "Trazioni pesanti", svg: "pullup", log: "reps",
+    p: { type: "reps", sets: 2, reps: 5, work: 0, restRep: 0, restSet: 180, restAfter: 120, edge: null, target: "1–5 RM (zavorra se serve)" },
+    info: { desc: `<p>Il numero di trazioni consecutive e la sospensione a braccia piegate sono risultati tra i migliori predittori della performance in arrampicata <span class="ref">[saeter2024]</span>.</p>
+<p>La review non fissa un protocollo, ma indica che: <b>1–5 RM</b> orienta alla forza massima; per i carichi pesanti si usa un recupero di <b>3–4 min</b>; <b>1–2 serie per esercizio</b> sono un approccio a basso volume ragionevole. Sia le versioni pesanti sia quelle leggere dei programmi per la parte superiore del corpo hanno migliorato i test specifici <span class="ref">[saeter2024]</span>.</p>
+<p>Esecuzione: presa prona alla larghezza delle spalle, partenza a braccia estese, salita senza slancio. Il valore di "reps" è la ripetizione obiettivo per serie.</p>`,
+      breath: TXT.breathDyn, grip: "", safety: "", src: ["saeter2024", "narloch1995", "ikeda2009"] } },
+  { id: "pullup_light", name: "Trazioni leggere", svg: "pullup", log: "reps",
+    p: { type: "reps", sets: 2, reps: 10, work: 0, restRep: 0, restSet: 120, restAfter: 120, edge: null, target: "8–15 RM" },
+    info: { desc: `<p>Versione a carico moderato: <b>8–15 RM</b>, con 1–2 min di recupero (orientamento all'ipertrofia nella classificazione della review) <span class="ref">[saeter2024]</span>. Le versioni leggere ad alte ripetizioni dei programmi dinamici per la parte superiore del corpo hanno migliorato i test specifici nei climber di livello basso e intermedio <span class="ref">[saeter2024]</span>.</p>`,
+      breath: TXT.breathDyn, grip: "", safety: "", src: ["saeter2024"] } },
+  { id: "bent_hang", name: "Sospensione a braccia piegate", svg: "hang_bent", log: "time",
+    p: { type: "stopwatch", sets: 1, reps: 1, work: 0, restRep: 0, restSet: 120, restAfter: 120, edge: null, target: "Fino al cedimento, gomiti ≈ 90°" },
+    info: { desc: `<p>La durata della sospensione a braccia piegate è risultata uno dei migliori predittori della performance <span class="ref">[saeter2024]</span>. Tieni i gomiti a circa 90° su una presa comoda (jug) e premi Stop quando non riesci più a mantenere la posizione.</p>`,
+      breath: TXT.breathIso, grip: "", safety: "", src: ["saeter2024"] } },
+  { id: "prone_bridge", name: "Prone bridge (plank)", svg: "plank", log: null,
+    p: { type: "timed", sets: 3, reps: 1, work: 20, restRep: 0, restSet: 120, restAfter: 60, edge: null, target: "Livello 1: sulle ginocchia" },
+    info: { desc: `<p>Dal programma isometrico (ICT) di Saeterbakken et al. <span class="ref">[saeter2018]</span>: livello 1 = <b>15–20 s × 3 serie</b> sulle ginocchia, con <b>2 min</b> di recupero. Si passa al livello successivo (più tempo, base d'appoggio più piccola) quando si completa l'ultima serie al tempo massimo.</p>
+<p><b>Cosa aspettarsi:</b> in climber esperti, 10 settimane di core training hanno migliorato i test di core e i test specifici, senza differenze tra lavoro dinamico e isometrico. Diversi studi però mostrano test di core migliorati senza miglioramento della performance <span class="ref">[saeter2018]</span>. Per questo nel piano ha <b>priorità bassa</b>.</p>`,
+      breath: TXT.breathHold, grip: "", safety: "", src: ["saeter2018"] } },
+  { id: "side_bridge", name: "Side bridge (per lato)", svg: "sideplank", log: null,
+    p: { type: "timed", sets: 3, reps: 2, work: 20, restRep: 10, restSet: 120, restAfter: 60, edge: null, target: "Livello 1: sul gomito · rep = lato" },
+    info: { desc: `<p>Programma ICT, livello 1: <b>15–20 s × 3 serie</b> sul gomito, <b>2 min</b> di recupero tra le serie <span class="ref">[saeter2018]</span>. Qui le 2 "ripetizioni" sono i due lati; la pausa di 10 s per cambiare lato è una scelta pratica.</p>`,
+      breath: TXT.breathHold, grip: "", safety: "", src: ["saeter2018"] } },
+  { id: "foot_lift", name: "Foot-lift a parete", svg: "wall", log: null,
+    p: { type: "timed", sets: 4, reps: 3, work: 5, restRep: 3, restSet: 120, restAfter: 60, edge: null, target: "Livello 1 · serve un muro strapiombante" },
+    info: { desc: `<p>Appeso con due mani a una parete strapiombante, porta un ginocchio verso un appoggio per il piede. Versione isometrica: tieni la posizione finale <b>5 s × 3 ripetizioni × 4 serie</b>, con 3 s tra le ripetizioni e 2 min tra le serie <span class="ref">[saeter2018]</span>. Versione dinamica: 5–6 ripetizioni × 4 serie.</p>`,
+      breath: TXT.breathHold, grip: TXT.grip, safety: "", src: ["saeter2018"] } },
+  { id: "lock_off", name: "Arm lock-off a parete", svg: "wall", log: null,
+    p: { type: "timed", sets: 4, reps: 3, work: 5, restRep: 3, restSet: 120, restAfter: 60, edge: null, target: "Livello 1 · parete verticale" },
+    info: { desc: `<p>Su parete verticale, tieniti con un braccio e il piede opposto e porta il braccio libero in orizzontale verso una presa. Versione isometrica: <b>5 s × 3 × 4 serie</b>. Versione dinamica: andata e ritorno, 5–6 ripetizioni × 4 serie <span class="ref">[saeter2018]</span>.</p>`,
+      breath: TXT.breathHold, grip: TXT.grip, safety: "", src: ["saeter2018"] } },
+  { id: "straddle", name: "Mobilità anche: straddle", svg: "straddle", log: null,
+    p: { type: "timed", sets: 2, reps: 1, work: 45, restRep: 0, restSet: 15, restAfter: 0, edge: null, target: "Abduzione d'anca" },
+    info: { desc: `<p>L'abduzione d'anca misurata con <b>straddle in piedi e da seduti</b> è risultata correlata al livello di arrampicata, a differenza di altri test <span class="ref">[flex2020]</span>. Draper et al. hanno trovato che la flessibilità è una componente chiave della performance quando la si misura con test specifici <span class="ref">[draper2009]</span>.</p>
+<p><b>Esecuzione (dai test):</b> in piedi, piedi a terra e gambe tese, divarica il più possibile sul piano frontale. Da seduti, piedi contro il muro e ginocchia tese.</p>
+<p><b>Limite:</b> gli studi non danno un protocollo di stretching. Durata e serie qui sono scelte pratiche. Gli autori avvertono che un'escursione articolare eccessiva può diventare ipermobilità <span class="ref">[flex2020]</span>.</p>`,
+      breath: `<p>Respirazione lenta e regolare; espira mentre approfondisci la posizione. (Indicazione pratica, non studiata in questo contesto.)</p>`, grip: "", safety: "", src: ["flex2020", "draper2009"] } },
+  { id: "test_maxhang", name: "TEST · Max hang 10 s", svg: "hang", log: "load", metric: "maxhang",
+    p: { type: "timed", sets: 3, reps: 1, work: 10, restRep: 0, restSet: 180, restAfter: 300, edge: 20, target: "Massimo carico sostenibile per 10 s" },
+    info: { desc: `<p>Test di forza massima delle dita: trova il carico massimo (peso corporeo ± kg) con cui riesci a reggere <b>10 s</b> in half crimp, con pollice passivo e braccia estese. Usa sempre la <b>stessa presa</b> per confrontare i risultati. È la sospensione di 10 s del protocollo MaxHangs <span class="ref">[lopez2019]</span>.</p>
+<p>Prima del test, nello studio: mobilizzazione generale, 3–5 sospensioni da 10–20 s su presa da 15–20 mm e <b>5 min di recupero</b> <span class="ref">[lopez2019]</span>. Registra il carico della prova migliore: l'app lo usa per i goal.</p>${TXT.hangPosture}`,
+      breath: TXT.breathIso, grip: TXT.grip, safety: "", src: ["lopez2019", "hermans2022"] } },
+  { id: "test_deadhang", name: "TEST · Dead-hang a cedimento", svg: "hang", log: "time", metric: "deadhang",
+    p: { type: "stopwatch", sets: 1, reps: 1, work: 0, restRep: 0, restSet: 0, restAfter: 0, edge: 23, target: "Peso corporeo, fino al cedimento" },
+    info: { desc: `<p>Test di resistenza delle dita come in Hermans et al.: sospensione sostenuta a peso corporeo su una presa da <b>23 mm</b>, braccia estese, pollici passivi, fino al cedimento <span class="ref">[hermans2022]</span>. Premi Stop quando ti stacchi. In quello studio il dead-hang è passato in media da 49 a 56 s dopo 10 settimane di trave (+12%).</p>${TXT.hangPosture}`,
+      breath: TXT.breathIso, grip: TXT.grip, safety: "", src: ["hermans2022"] } }
+];
+
+/* Piano di default (sola lettura) */
+const DEFAULT_PLAN = {
+  id: "default", name: "Piano base (letteratura)", builtin: true,
+  workouts: [
+    { id: "A", name: "A · Forza", items: ["warm_gen", "warm_hang", "maxhang", "pullup_heavy"] },
+    { id: "B", name: "B · Resistenza", items: ["warm_gen", "warm_hang", "inthang", "pullup_light", "prone_bridge", "side_bridge", "straddle"] },
+    { id: "T", name: "Test", items: ["warm_gen", "warm_hang", "test_maxhang", "test_deadhang"] }
+  ]
+};
+
+/* Parametri dei goal: tassi di miglioramento derivati dagli RCT */
+const GOAL_LIT = {
+  strengthRate: 0.017,   // Hermans 2022: ~+17% forza max in 10 sett. (~1.7%/sett.)
+  strengthMin: 0.005, strengthMax: 0.035, // tetto: Devise 2022 ~+14% in 4 sett.
+  enduranceRate: 0.012,  // Hermans 2022: dead-hang +12% in 10 sett.
+  enduranceMin: 0.004, enduranceMax: 0.056, // tetto: López 2019 +45% in 8 sett.
+  horizonWeeks: 8,       // durata degli interventi (López 2019: 8 sett.)
+  blockWeeks: 5,         // blocchi ~5 sett. (Saeterbakken 2024)
+  perWeek: 2             // 2 sedute/sett. negli RCT
+};
+
+"use strict";
+/* ===== Stato e persistenza ===== */
+const LS_KEY = "presa_v1";
+const $ = (s, r = document) => r.querySelector(s);
+const clone = o => JSON.parse(JSON.stringify(o));
+const uid = () => Math.random().toString(36).slice(2, 9);
+
+function defaultState() {
+  return {
+    settings: { voice: true, beeps: true, vibrate: true, goals: true, bw: 70, prep: 10, wake: true, theme: "auto" },
+    exercises: {},          // override o esercizi custom: id -> esercizio completo
+    plans: [],              // piani utente
+    planId: "default", workoutId: "A",
+    checks: {},             // planId|workoutId|idx -> false se disattivato
+    history: []
+  };
+}
+let S;
+function load() {
+  try { S = Object.assign(defaultState(), JSON.parse(localStorage.getItem(LS_KEY) || "{}")); }
+  catch (e) { S = defaultState(); }
+  S.settings = Object.assign(defaultState().settings, S.settings || {});
+}
+function save() { try { localStorage.setItem(LS_KEY, JSON.stringify(S)); } catch (e) { } }
+
+/* Esercizi: default + override utente */
+function exById(id) {
+  if (S.exercises[id]) return S.exercises[id];
+  const d = DEFAULT_EXERCISES.find(e => e.id === id);
+  return d || { id, name: "?", svg: "none", p: { type: "timed", sets: 1, reps: 1, work: 30, restRep: 0, restSet: 60, restAfter: 60 }, info: { desc: "", breath: "", grip: "", safety: "", src: [] } };
+}
+function allExercises() {
+  const ids = new Set(DEFAULT_EXERCISES.map(e => e.id).concat(Object.keys(S.exercises)));
+  return [...ids].map(exById);
+}
+/* Piano di default convertito in struttura item */
+function builtinPlan() {
+  const p = clone(DEFAULT_PLAN);
+  p.workouts.forEach(w => w.items = w.items.map(id => ({ exId: id, p: clone(DEFAULT_EXERCISES.find(e => e.id === id).p) })));
+  return p;
+}
+function plans() { return [builtinPlan()].concat(S.plans); }
+function curPlan() { return plans().find(p => p.id === S.planId) || plans()[0]; }
+function curWorkout() { const p = curPlan(); return p.workouts.find(w => w.id === S.workoutId) || p.workouts[0]; }
+function itemOn(i) { return S.checks[`${curPlan().id}|${curWorkout().id}|${i}`] !== false; }
+
+/* Se l'utente modifica il piano di default -> copia modificabile */
+function ensureEditable(cb) {
+  const p = curPlan();
+  if (!p.builtin) return cb(p);
+  confirmBox("Il piano di default resta intatto. Creo una copia modificabile e la apro?", "Crea copia", () => {
+    const c = clone(p); c.id = uid(); c.builtin = false; c.name = "Il mio piano";
+    S.plans.push(c); S.planId = c.id; save(); cb(c);
+  });
+}
+function wid() { return curWorkout().id; }
+function editablePlanObj() { return S.plans.find(p => p.id === S.planId); }
+
+/* ===== Utilità formato ===== */
+const fmt = s => { s = Math.max(0, Math.round(s)); const m = Math.floor(s / 60), r = s % 60; return m ? `${m}:${String(r).padStart(2, "0")}` : `${r}`; };
+const fmtL = s => { s = Math.round(s); return s >= 60 ? `${Math.floor(s / 60)} min${s % 60 ? " " + (s % 60) + " s" : ""}` : `${s} s`; };
+function summary(p) {
+  const t = p.type === "reps" ? `${p.sets}×${p.reps} rip` : p.type === "stopwatch" ? `${p.sets}× a cedimento` : (p.reps > 1 ? `${p.sets}×${p.reps}×${p.work}s/${p.restRep}s` : `${p.sets}×${fmtL(p.work)}`);
+  const r = p.sets > 1 && p.restSet ? ` · rec ${fmt(p.restSet)}` : "";
+  return t + r + (p.edge ? ` · ${p.edge} mm` : "");
+}
+function estDuration(items) {
+  let t = 0;
+  items.forEach((it, i) => {
+    const p = it.p, work = p.type === "reps" ? 40 : p.type === "stopwatch" ? 60 : p.work;
+    t += p.sets * (p.reps * work + Math.max(0, p.reps - 1) * p.restRep) + Math.max(0, p.sets - 1) * p.restSet;
+    if (i < items.length - 1) t += p.restAfter;
+  });
+  return t + S.settings.prep;
+}
+function refHtml(html) {
+  return (html || "").replace(/\[([a-z0-9]+)\]/g, (m, k) => SOURCES[k] ? `<a href="#src-${k}" class="refl">${shortRef(k)}</a>` : m);
+}
+function shortRef(k) { const c = SOURCES[k].c; const a = c.split(/[,(]/)[0].trim(); const y = (c.match(/\((\d{4})\)/) || [])[1] || ""; return a.replace(/ [A-Z]{1,3}$/, "") + (y ? " " + y : ""); }
+function esc(s) { return String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+function svgFor(ex) { return ex.svg === "hang_bent" ? SVG.hang(true) : ex.svg === "hang" ? SVG.hang(false) : (SVG[ex.svg] || SVG.none)(); }
+
+/* ===== Navigazione ===== */
+let tab = "train";
+function setTab(t) { tab = t; document.querySelectorAll(".nav button").forEach(b => b.classList.toggle("on", b.dataset.t === t)); render(); }
+function render() {
+  const m = $("#main");
+  if (tab === "train") m.innerHTML = viewTrain();
+  if (tab === "cal") m.innerHTML = viewCal();
+  if (tab === "stats") m.innerHTML = viewStats();
+  if (tab === "set") m.innerHTML = viewSettings();
+  applyTheme();
+}
+
+/* ===== Vista Allenamento ===== */
+function viewTrain() {
+  const P = curPlan(), W = curWorkout();
+  const on = W.items.filter((_, i) => itemOn(i));
+  return `
+  <div class="row between"><select id="planSel" onchange="S.planId=this.value;S.workoutId=curPlan().workouts[0].id;save();render()">
+    ${plans().map(p => `<option value="${p.id}" ${p.id === P.id ? "selected" : ""}>${esc(p.name)}</option>`).join("")}</select>
+    <button class="ghost" onclick="planMenu()" aria-label="Menu piano">⋯</button></div>
+  <div class="tabs">${P.workouts.map(w => `<button class="${w.id === W.id ? "on" : ""}" onclick="S.workoutId='${w.id}';save();render()">${esc(w.name)}</button>`).join("")}
+    <button onclick="addWorkout()" aria-label="Aggiungi allenamento">＋</button></div>
+  ${goalsBanner()}
+  <ul class="list">${W.items.map((it, i) => {
+    const ex = exById(it.exId);
+    return `<li class="${itemOn(i) ? "" : "off"}">
+      <label class="chk"><input type="checkbox" ${itemOn(i) ? "checked" : ""} onchange="toggleItem(${i},this.checked)"><span></span></label>
+      <div class="grow" onclick="editItem(${i})"><div class="nm">${esc(ex.name)}</div><div class="sub">${summary(it.p)}${it.p.target ? " · " + esc(it.p.target) : ""}</div></div>
+      <button class="i" onclick="showInfo('${it.exId}')" aria-label="Informazioni">i</button>
+      <div class="mv"><button onclick="moveItem(${i},-1)" aria-label="Su">▲</button><button onclick="moveItem(${i},1)" aria-label="Giù">▼</button></div></li>`;
+  }).join("")}</ul>
+  <button class="ghost wide" onclick="addItem()">＋ Aggiungi esercizio</button>
+  <div class="start"><div class="sub">${on.length} esercizi · ~${Math.round(estDuration(on) / 60)} min</div>
+  <button class="big" ${on.length ? "" : "disabled"} onclick="startWorkout()">▶ Inizia</button></div>`;
+}
+function toggleItem(i, v) { S.checks[`${curPlan().id}|${wid()}|${i}`] = v; save(); render(); }
+function moveItem(i, d) {
+  ensureEditable(p => {
+    const w = p.workouts.find(x => x.id === wid()), j = i + d;
+    if (j < 0 || j >= w.items.length) return render();
+    [w.items[i], w.items[j]] = [w.items[j], w.items[i]];
+    const k = `${p.id}|${w.id}|`; const a = S.checks[k + i], b = S.checks[k + j];
+    S.checks[k + i] = b; S.checks[k + j] = a; save(); render();
+  });
+}
+function planMenu() {
+  const P = curPlan();
+  sheet(`<h3>${esc(P.name)}</h3>
+  <button class="wide" onclick="closeSheet();dupPlan()">Duplica come nuovo piano</button>
+  <button class="wide" onclick="closeSheet();newPlan()">Nuovo piano vuoto</button>
+  ${P.builtin ? `<p class="sub">Il piano di default non si può modificare: duplicalo per personalizzarlo.</p>` : `
+  <button class="wide" onclick="closeSheet();renamePlan()">Rinomina piano</button>
+  <button class="wide" onclick="closeSheet();renameWorkout()">Rinomina allenamento “${esc(curWorkout().name)}”</button>
+  <button class="wide danger" onclick="closeSheet();delWorkout()">Elimina allenamento</button>
+  <button class="wide danger" onclick="closeSheet();delPlan()">Elimina piano</button>`}`);
+}
+function dupPlan() { const c = clone(curPlan()); c.id = uid(); c.builtin = false; c.name = curPlan().name + " (copia)"; S.plans.push(c); S.planId = c.id; save(); render(); }
+function newPlan() { promptBox("Nome del nuovo piano", "Nuovo piano", n => { const c = { id: uid(), name: n, workouts: [{ id: uid(), name: "Allenamento 1", items: [] }] }; S.plans.push(c); S.planId = c.id; S.workoutId = c.workouts[0].id; save(); render(); }); }
+function renamePlan() { const p = editablePlanObj(); promptBox("Nome del piano", p.name, n => { p.name = n; save(); render(); }); }
+function renameWorkout() { const w = editablePlanObj().workouts.find(x => x.id === wid()); promptBox("Nome dell'allenamento", w.name, n => { w.name = n; save(); render(); }); }
+function delWorkout() { const p = editablePlanObj(); if (p.workouts.length < 2) return toast("Un piano deve avere almeno un allenamento"); confirmBox("Eliminare questo allenamento?", "Elimina", () => { p.workouts = p.workouts.filter(x => x.id !== wid()); S.workoutId = p.workouts[0].id; save(); render(); }); }
+function delPlan() { confirmBox("Eliminare il piano? Lo storico resta.", "Elimina", () => { S.plans = S.plans.filter(p => p.id !== S.planId); S.planId = "default"; S.workoutId = "A"; save(); render(); }); }
+function addWorkout() { ensureEditable(p => promptBox("Nome del nuovo allenamento", "Nuovo", n => { const w = { id: uid(), name: n, items: [] }; p.workouts.push(w); S.workoutId = w.id; save(); render(); })); }
+function addItem() {
+  ensureEditable(() => sheet(`<h3>Aggiungi esercizio</h3><div class="pick">${allExercises().map(e => `<button class="wide left" onclick="pickEx('${e.id}')"><b>${esc(e.name)}</b><br><span class="sub">${summary(e.p)}</span></button>`).join("")}</div>
+  <button class="wide" onclick="newExercise()">＋ Crea un nuovo esercizio</button>`));
+}
+function pickEx(id) { const p = editablePlanObj(); p.workouts.find(w => w.id === wid()).items.push({ exId: id, p: clone(exById(id).p) }); closeSheet(); save(); render(); }
+function newExercise() {
+  promptBox("Nome dell'esercizio", "", n => {
+    const id = "c_" + uid();
+    S.exercises[id] = { id, name: n, svg: "none", log: null, custom: true, p: { type: "timed", sets: 3, reps: 1, work: 30, restRep: 0, restSet: 60, restAfter: 60, edge: null, target: "" }, info: { desc: "<p>Descrizione personalizzata.</p>", breath: "", grip: "", safety: "", src: [] } };
+    save(); pickEx(id); editItem(curWorkout().items.length - 1);
+  });
+}
+
+/* Editor parametri esercizio */
+function editItem(i) {
+  const it = curWorkout().items[i], ex = exById(it.exId), p = it.p;
+  const f = (k, l, unit, step = 1) => `<label class="fld"><span>${l}</span><div class="num"><button type="button" onclick="stepF('${k}',-${step})">−</button><input id="f_${k}" type="number" inputmode="numeric" value="${p[k] ?? ""}"><button type="button" onclick="stepF('${k}',${step})">+</button></div><em>${unit}</em></label>`;
+  sheet(`<h3>${esc(ex.name)}</h3>
+  <label class="fld"><span>Tipo</span><select id="f_type">
+    <option value="timed" ${p.type === "timed" ? "selected" : ""}>A tempo (countdown)</option>
+    <option value="reps" ${p.type === "reps" ? "selected" : ""}>Ripetizioni (premi Fatto)</option>
+    <option value="stopwatch" ${p.type === "stopwatch" ? "selected" : ""}>Cronometro (fino a Stop)</option></select></label>
+  ${f("sets", "Serie", "")}${f("reps", "Ripetizioni / serie", "")}${f("work", "Lavoro", "s", 5)}${f("restRep", "Pausa tra ripetizioni", "s")}${f("restSet", "Recupero tra serie", "s", 15)}${f("restAfter", "Pausa prima del prossimo", "s", 15)}${f("edge", "Presa", "mm")}
+  <label class="fld"><span>Obiettivo / note</span><input id="f_target" value="${esc(p.target || "")}"></label>
+  <div class="row"><button class="big" onclick="saveItem(${i})">Salva</button></div>
+  <div class="row"><button class="ghost" onclick="resetItem(${i})">Valori di letteratura</button><button class="ghost danger" onclick="removeItem(${i})">Rimuovi</button></div>`);
+}
+function stepF(k, d) { const el = $("#f_" + k); el.value = Math.max(0, (+el.value || 0) + d); }
+function readItemForm() {
+  const g = k => { const v = $("#f_" + k).value; return v === "" ? null : Math.max(0, +v); };
+  return { type: $("#f_type").value, sets: Math.max(1, g("sets") || 1), reps: Math.max(1, g("reps") || 1), work: g("work") || 0, restRep: g("restRep") || 0, restSet: g("restSet") || 0, restAfter: g("restAfter") || 0, edge: g("edge"), target: $("#f_target").value };
+}
+function saveItem(i) { const v = readItemForm(); closeSheet(); ensureEditable(p => { p.workouts.find(w => w.id === wid()).items[i].p = v; save(); render(); toast("Salvato"); }); }
+function resetItem(i) { closeSheet(); ensureEditable(p => { const it = p.workouts.find(w => w.id === wid()).items[i]; const d = DEFAULT_EXERCISES.find(e => e.id === it.exId); it.p = clone(d ? d.p : exById(it.exId).p); save(); render(); }); }
+function removeItem(i) { closeSheet(); ensureEditable(p => { p.workouts.find(w => w.id === wid()).items.splice(i, 1); save(); render(); }); }
+
+/* ===== Schermata informazioni (i) ===== */
+function showInfo(id) {
+  const ex = exById(id), I = ex.info, src = new Set(I.src || []);
+  const all = [I.desc, I.grip, I.breath, I.safety].join(" ");
+  (all.match(/\[([a-z0-9]+)\]/g) || []).forEach(m => src.add(m.slice(1, -1)));
+  const sec = (t, h) => h && h.trim() ? `<details ${t === "Esecuzione" ? "open" : ""}><summary>${t}</summary>${refHtml(h)}</details>` : "";
+  sheet(`<h3>${esc(ex.name)}</h3>${svgFor(ex)}
+  ${sec("Esecuzione", I.desc)}${sec("Prese e posizione delle dita", I.grip)}${sec("Respirazione", I.breath)}${sec("Sicurezza", I.safety)}
+  ${src.size ? `<details><summary>Fonti</summary><ol class="srcs">${[...src].filter(k => SOURCES[k]).map(k => `<li id="src-${k}">${esc(SOURCES[k].c)} <a href="${SOURCES[k].u}" target="_blank" rel="noopener">link</a></li>`).join("")}</ol></details>` : ""}
+  ${ex.edited ? `<p class="sub">Testo personalizzato da te.</p>` : ""}
+  <div class="row"><button class="ghost" onclick="editInfo('${id}')">✎ Personalizza</button>${ex.edited && DEFAULT_EXERCISES.find(e => e.id === id) ? `<button class="ghost" onclick="resetInfo('${id}')">Ripristina originale</button>` : ""}</div>`, true);
+  document.querySelectorAll(".refl").forEach(a => a.onclick = ev => { ev.preventDefault(); const k = a.getAttribute("href").slice(5); const d = $("#src-" + k).closest("details"); d.open = true; $("#src-" + k).scrollIntoView({ behavior: "smooth" }); });
+}
+const strip = h => (h || "").replace(/<li>/g, "• ").replace(/<\/(p|li|ul)>/g, "\n").replace(/<span class="ref">(\[[a-z0-9]+\])<\/span>/g, "$1").replace(/<[^>]+>/g, "").replace(/\n{2,}/g, "\n\n").trim();
+const unstrip = t => t.split(/\n{2,}/).map(par => `<p>${esc(par).replace(/\n/g, "<br>").replace(/\[([a-z0-9]+)\]/g, '<span class="ref">[$1]</span>')}</p>`).join("");
+function editInfo(id) {
+  const ex = exById(id), I = ex.info;
+  const ta = (k, l) => `<label class="fld col"><span>${l}</span><textarea id="i_${k}" rows="6">${esc(strip(I[k]))}</textarea></label>`;
+  sheet(`<h3>Personalizza: ${esc(ex.name)}</h3>
+  <label class="fld col"><span>Nome</span><input id="i_name" value="${esc(ex.name)}"></label>
+  ${ta("desc", "Esecuzione")}${ta("grip", "Prese e dita")}${ta("breath", "Respirazione")}${ta("safety", "Sicurezza")}
+  <p class="sub">Le citazioni tra parentesi quadre (es. [lopez2019]) restano collegate alle fonti.</p>
+  <button class="big" onclick="saveInfo('${id}')">Salva</button>`);
+}
+function saveInfo(id) {
+  const ex = clone(exById(id));
+  ex.name = $("#i_name").value || ex.name;
+  ["desc", "grip", "breath", "safety"].forEach(k => ex.info[k] = unstrip($("#i_" + k).value));
+  ex.edited = true; S.exercises[id] = ex; save(); closeSheet(); render(); showInfo(id);
+}
+function resetInfo(id) { delete S.exercises[id]; save(); closeSheet(); render(); showInfo(id); }
+
+/* ===== Audio ===== */
+let AC = null;
+function audioInit() { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === "suspended") AC.resume(); } catch (e) { } }
+function beep(f = 880, d = 0.12, v = 0.25) {
+  if (!S.settings.beeps || !AC || T.muted) return;
+  const o = AC.createOscillator(), g = AC.createGain(); o.frequency.value = f; o.type = "sine";
+  g.gain.setValueAtTime(v, AC.currentTime); g.gain.exponentialRampToValueAtTime(0.001, AC.currentTime + d);
+  o.connect(g).connect(AC.destination); o.start(); o.stop(AC.currentTime + d + 0.02);
+}
+let itVoice = null;
+function pickVoice() { try { const v = speechSynthesis.getVoices(); itVoice = v.find(x => /^it/i.test(x.lang)) || null; } catch (e) { } }
+function say(t) {
+  if (!S.settings.voice || T.muted || !("speechSynthesis" in window)) return;
+  try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = "it-IT"; if (itVoice) u.voice = itVoice; u.rate = 1.05; speechSynthesis.speak(u); } catch (e) { }
+}
+const vib = p => { if (S.settings.vibrate && navigator.vibrate && !T.muted) try { navigator.vibrate(p); } catch (e) { } };
+
+/* ===== Motore timer ===== */
+const T = { steps: [], i: 0, t0: 0, paused: false, pausedAt: 0, raf: 0, cues: {}, muted: false, startedAt: 0, items: [], log: {}, sw: 0 };
+function buildSteps(items) {
+  const st = [];
+  st.push({ k: "prep", dur: S.settings.prep, ex: 0, label: "Preparati" });
+  items.forEach((it, ei) => {
+    const p = it.p;
+    for (let s = 1; s <= p.sets; s++) {
+      for (let r = 1; r <= p.reps; r++) {
+        if (p.type === "reps") st.push({ k: "reps", ex: ei, set: s, rep: p.reps, label: `${p.reps} ripetizioni` });
+        else if (p.type === "stopwatch") st.push({ k: "sw", ex: ei, set: s, rep: r, label: "Fino al cedimento" });
+        else st.push({ k: "work", dur: p.work, ex: ei, set: s, rep: r, label: "Lavoro" });
+        if (p.type === "reps") break;
+        if (r < p.reps && p.restRep > 0) st.push({ k: "restRep", dur: p.restRep, ex: ei, set: s, rep: r, label: "Pausa" });
+      }
+      if (s < p.sets && p.restSet > 0) st.push({ k: "restSet", dur: p.restSet, ex: ei, set: s, label: "Recupero" });
+    }
+    if (ei < items.length - 1 && p.restAfter > 0) st.push({ k: "restAfter", dur: p.restAfter, ex: ei, label: "Cambio esercizio" });
+  });
+  return st;
+}
+async function startWorkout() {
+  audioInit(); pickVoice();
+  const W = curWorkout();
+  T.items = W.items.filter((_, i) => itemOn(i)).map(it => clone(it));
+  T.steps = buildSteps(T.items); T.i = 0; T.paused = false; T.startedAt = Date.now(); T.log = {}; T.muted = false;
+  T.meta = { planId: curPlan().id, planName: curPlan().name, workout: W.name };
+  $("#timer").classList.add("show"); document.body.classList.add("noscroll");
+  try { if (document.documentElement.requestFullscreen) await document.documentElement.requestFullscreen(); } catch (e) { }
+  wake(true);
+  enterStep(0);
+  loop();
+}
+let wl = null;
+async function wake(on) { try { if (on && S.settings.wake && navigator.wakeLock) wl = await navigator.wakeLock.request("screen"); else if (!on && wl) { wl.release(); wl = null; } } catch (e) { } }
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && $("#timer").classList.contains("show")) wake(true); });
+
+function stepEx(st) { return T.items[st.ex]; }
+function enterStep(i) {
+  T.i = i; T.t0 = performance.now(); T.cues = {}; T.paused = false;
+  const st = T.steps[i]; if (!st) return finish();
+  const it = stepEx(st), ex = exById(it.exId), p = it.p;
+  const prev = T.steps[i - 1], newEx = !prev || prev.ex !== st.ex || prev.k === "prep";
+  if (st.k === "prep") say(`Preparati. Primo esercizio: ${ex.name}`);
+  else if (st.k === "work" || st.k === "reps" || st.k === "sw") {
+    let t = "";
+    if (newEx) t += `${ex.name}. `;
+    if (p.sets > 1 && (st.rep === 1 || st.k === "reps")) t += `Serie ${st.set} di ${p.sets}. `;
+    if (st.k === "work") t += p.reps > 1 ? (st.rep === 1 ? `${p.reps} ripetizioni da ${p.work} secondi. Via!` : "Via!") : `${fmtL(p.work)}. Via!`;
+    if (st.k === "reps") t += `${p.reps} ripetizioni. Premi fatto alla fine.`;
+    if (st.k === "sw") { t += "Vai fino al cedimento, poi premi stop."; T.sw = performance.now(); }
+    say(t); beep(1320, 0.18); vib(150);
+  } else if (st.k === "restSet") say(`Recupero ${fmtL(st.dur)}.`);
+  else if (st.k === "restAfter") { const n = T.steps.slice(i + 1).find(x => x.ex !== st.ex); say(`Fine esercizio. ${st.dur >= 15 ? "Pausa " + fmtL(st.dur) + ". " : ""}${n ? "Prossimo: " + exById(stepEx(n).exId).name : ""}`); }
+  else if (st.k === "restRep" && st.dur >= 8) say("Pausa");
+  drawTimer();
+}
+function remaining() { const st = T.steps[T.i]; const el = ((T.paused ? T.pausedAt : performance.now()) - T.t0) / 1000; return st.dur != null ? st.dur - el : el; }
+function loop() {
+  cancelAnimationFrame(T.raf);
+  const tick = () => {
+    if (!$("#timer").classList.contains("show")) return;
+    const st = T.steps[T.i]; if (!st) return;
+    if (!T.paused && st.dur != null) {
+      const r = remaining(), s = Math.ceil(r);
+      const isRest = st.k.startsWith("rest") || st.k === "prep";
+      if (isRest && st.dur >= 60 && s === 30 && !T.cues[30]) { T.cues[30] = 1; say("30 secondi"); }
+      if (isRest && st.dur >= 20 && s === 10 && !T.cues[10]) { T.cues[10] = 1; const nx = T.steps[T.i + 1]; say(nx && nx.ex !== st.ex ? `10 secondi. Preparati: ${exById(stepEx(nx).exId).name}` : "10 secondi, preparati"); }
+      if (st.k === "work" && st.dur >= 20 && s === Math.floor(st.dur / 2) && !T.cues.h) { T.cues.h = 1; say("Metà"); }
+      if (st.k === "work" && st.dur >= 15 && s === 5 && !T.cues[5]) { T.cues[5] = 1; say("5"); }
+      if (s <= 3 && s >= 1 && !T.cues["b" + s]) { T.cues["b" + s] = 1; beep(isRest ? 660 : 880); }
+      if (r <= 0) { beep(isRest ? 1320 : 440, 0.35); vib(isRest ? 300 : [100, 60, 100]); next(); }
+    }
+    drawTimer();
+    T.raf = requestAnimationFrame(tick);
+  };
+  T.raf = requestAnimationFrame(tick);
+}
+function recordSw() { const st = T.steps[T.i]; if (st && st.k === "sw") T.log["t" + st.ex] = Math.max(T.log["t" + st.ex] || 0, Math.round(remaining())); }
+function next() { recordSw(); enterStep(T.i + 1); }
+function nextExercise() { const cur = T.steps[T.i]; recordSw(); let j = T.steps.findIndex((s, k) => k > T.i && s.ex > cur.ex && !s.k.startsWith("rest")); enterStep(j < 0 ? T.steps.length : j); }
+function prevExercise() { const cur = T.steps[T.i]; const first = T.steps.findIndex(s => s.ex === cur.ex && !s.k.startsWith("rest") && s.k !== "prep"); let j = first; if (T.i <= first + 0 && cur.ex > 0) j = T.steps.findIndex(s => s.ex === cur.ex - 1 && !s.k.startsWith("rest")); enterStep(Math.max(0, j)); }
+function togglePause() { if (T.paused) { T.t0 += performance.now() - T.pausedAt; T.paused = false; say("Riprendi"); } else { T.paused = true; T.pausedAt = performance.now(); try { speechSynthesis.cancel(); } catch (e) { } } drawTimer(); }
+function addTime(s) { T.t0 += s * 1000; drawTimer(); }
+function toggleMute() { T.muted = !T.muted; if (T.muted) try { speechSynthesis.cancel(); } catch (e) { } drawTimer(); }
+function quitWorkout() { confirmBox("Interrompere l'allenamento? Potrai salvare ciò che hai fatto.", "Interrompi", () => finish(true)); }
+
+function drawTimer() {
+  const st = T.steps[T.i]; if (!st) return;
+  const it = stepEx(st), ex = exById(it.exId), p = it.p;
+  const kind = st.k === "prep" ? "prep" : st.k.startsWith("rest") ? "rest" : "work";
+  $("#timer").dataset.kind = kind;
+  const r = remaining();
+  let big, frac = 0;
+  if (st.k === "reps") big = `×${p.reps}`;
+  else if (st.k === "sw") big = fmt(r);
+  else { big = fmt(Math.ceil(r)); frac = 1 - r / st.dur; }
+  const nxt = T.steps.slice(T.i + 1).find(s => s.ex !== st.ex);
+  const exN = T.items.length, pos = T.i / T.steps.length;
+  const lbl = st.k === "prep" ? "Preparati" : st.k === "restSet" ? "Recupero" : st.k === "restRep" ? "Pausa" : st.k === "restAfter" ? "Cambio esercizio" : st.k === "sw" ? "Cronometro" : "Lavoro";
+  const C = 2 * Math.PI * 140;
+  $("#tBody").innerHTML = `
+   <div class="tTop"><span>${st.ex + 1}/${exN}</span><div class="tProg"><i style="width:${pos * 100}%"></i></div>
+     <button class="tb" onclick="toggleMute()" aria-label="Audio">${T.muted || (!S.settings.voice && !S.settings.beeps) ? "🔇" : "🔊"}</button>
+     <button class="tb" onclick="showInfo('${it.exId}')" aria-label="Informazioni">i</button>
+     <button class="tb" onclick="quitWorkout()" aria-label="Chiudi">✕</button></div>
+   <div class="tEx">${esc(ex.name)}</div>
+   <div class="tMeta">${[p.sets > 1 && st.set ? `Serie ${st.set}/${p.sets}` : "", p.reps > 1 && st.k !== "reps" && st.rep ? `Rip ${st.rep}/${p.reps}` : "", p.edge ? `${p.edge} mm` : ""].filter(Boolean).join(" · ")}</div>
+   <div class="ring"><svg viewBox="0 0 300 300"><circle cx="150" cy="150" r="140" class="trk"/><circle cx="150" cy="150" r="140" class="bar" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - frac)}"/></svg>
+     <div class="rc"><div class="lbl">${lbl}${T.paused ? " · in pausa" : ""}</div><div class="num">${big}</div>${p.target && kind === "work" ? `<div class="tg">${esc(p.target)}</div>` : ""}</div></div>
+   <div class="tNext">${kind !== "work" && st.k !== "prep" && T.steps[T.i + 1] ? `Poi: ${esc(exById(stepEx(T.steps[T.i + 1]).exId).name)}` : nxt ? `Dopo: ${esc(exById(stepEx(nxt).exId).name)}` : "Ultimo esercizio"}</div>
+   <div class="tCtl">
+     <button onclick="prevExercise()" aria-label="Esercizio precedente">⏮</button>
+     ${st.k === "reps" ? `<button class="main" onclick="next()">✓ Fatto</button>` : st.k === "sw" ? `<button class="main" onclick="next()">■ Stop</button>` : `<button class="main" onclick="togglePause()">${T.paused ? "▶" : "❚❚"}</button>`}
+     <button onclick="nextExercise()" aria-label="Prossimo esercizio">Next ⏭</button></div>
+   <div class="tCtl small">${kind !== "work" ? `<button onclick="addTime(-15)">−15 s</button><button onclick="next()">Salta pausa</button><button onclick="addTime(15)">+15 s</button>` : st.k === "work" ? `<button onclick="next()">Salta</button>` : ""}</div>`;
+}
+
+/* ===== Fine allenamento e registrazione ===== */
+function lastLog(exId) { for (let i = S.history.length - 1; i >= 0; i--) { const x = S.history[i].items.find(y => y.exId === exId && y.log); if (x) return x.log; } return {}; }
+function finish(early) {
+  cancelAnimationFrame(T.raf); try { speechSynthesis.cancel(); } catch (e) { }
+  if (!early) { say("Allenamento completato. Ottimo lavoro!"); beep(1320, 0.4); }
+  const reached = early ? (T.steps[T.i] ? T.steps[T.i].ex : T.items.length) : T.items.length;
+  const dur = Math.round((Date.now() - T.startedAt) / 1000);
+  const rows = T.items.map((it, ei) => {
+    const ex = exById(it.exId); if (!ex.log) return "";
+    const L = lastLog(it.exId), done = ei < reached || (ei === reached && early);
+    if (!done) return "";
+    let inp = "";
+    if (ex.log === "load") inp = `<label class="fld"><span>Carico ±kg</span><input type="number" step="0.5" inputmode="decimal" id="l_${ei}_load" value="${L.load ?? 0}"></label><label class="fld"><span>Presa mm</span><input type="number" inputmode="numeric" id="l_${ei}_edge" value="${L.edge ?? it.p.edge ?? ""}"></label>`;
+    if (ex.log === "reps") inp = `<label class="fld"><span>Rip. migliori</span><input type="number" inputmode="numeric" id="l_${ei}_reps" value="${L.reps ?? it.p.reps}"></label><label class="fld"><span>Zavorra kg</span><input type="number" step="0.5" inputmode="decimal" id="l_${ei}_load" value="${L.load ?? 0}"></label>`;
+    if (ex.log === "time") inp = `<label class="fld"><span>Tempo s</span><input type="number" inputmode="numeric" id="l_${ei}_time" value="${T.log["t" + ei] ?? L.time ?? ""}"></label><label class="fld"><span>Presa mm</span><input type="number" inputmode="numeric" id="l_${ei}_edge" value="${L.edge ?? it.p.edge ?? ""}"></label>`;
+    return `<div class="logrow"><b>${esc(ex.name)}</b>${inp}</div>`;
+  }).join("");
+  $("#tBody").innerHTML = `<div class="done"><div class="tEx">${early ? "Allenamento interrotto" : "Fatto! 💪"}</div>
+   <div class="tMeta">${esc(T.meta.workout)} · ${fmtL(dur)}</div>
+   ${rows ? `<p class="sub">Registra i dati (precompilati con l'ultima volta). Servono per statistiche e goal.</p>${rows}` : ""}
+   <label class="fld"><span>Fatica percepita (1–10)</span><input type="number" min="1" max="10" id="l_rpe" placeholder="opz."></label>
+   <button class="big" onclick="saveSession(${reached},${dur},${early ? 1 : 0})">Salva</button>
+   <button class="ghost wide" onclick="closeTimer()">Esci senza salvare</button></div>`;
+  $("#timer").dataset.kind = "done";
+}
+function saveSession(reached, dur, early) {
+  const num = id => { const el = $("#" + id); return el && el.value !== "" ? +el.value : undefined; };
+  const items = T.items.map((it, ei) => {
+    const ex = exById(it.exId), o = { exId: it.exId, name: ex.name, metric: ex.metric || null, p: it.p, done: ei < reached || (ei === reached && !!early) };
+    if (ex.log && o.done) o.log = { load: num(`l_${ei}_load`), edge: num(`l_${ei}_edge`), reps: num(`l_${ei}_reps`), time: num(`l_${ei}_time`) };
+    return o;
+  });
+  S.history.push({ id: uid(), date: new Date().toISOString(), planName: T.meta.planName, workout: T.meta.workout, dur, early: !!early, rpe: num("l_rpe"), bw: S.settings.bw, items });
+  save(); closeTimer(); toast("Allenamento salvato"); setTab("cal");
+}
+function closeTimer() { $("#timer").classList.remove("show"); $("#tBody").innerHTML = ""; document.body.classList.remove("noscroll"); wake(false); try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) { } render(); }
+
+/* ===== Goals (adattivi) ===== */
+const DAY = 864e5;
+function metricPoints(metric) {
+  const pts = [];
+  S.history.forEach(h => h.items.forEach(it => {
+    if (it.metric !== metric || !it.log) return;
+    const bw = h.bw || S.settings.bw, t = new Date(h.date).getTime();
+    if (metric === "maxhang" && it.log.load != null && bw) pts.push({ t, v: (bw + it.log.load) / bw * 100, edge: it.log.edge });
+    if (metric === "deadhang" && it.log.time) pts.push({ t, v: it.log.time, edge: it.log.edge });
+  }));
+  if (!pts.length) return pts;
+  const edge = pts[pts.length - 1].edge; // stessa presa dell'ultima misura
+  return pts.filter(p => p.edge === edge);
+}
+function regressRate(pts) { // tasso relativo settimanale da regressione lineare
+  if (pts.length < 3 || (pts[pts.length - 1].t - pts[0].t) < 14 * DAY) return null;
+  const n = pts.length, xs = pts.map(p => (p.t - pts[0].t) / (7 * DAY)), ys = pts.map(p => p.v);
+  const mx = xs.reduce((a, b) => a + b) / n, my = ys.reduce((a, b) => a + b) / n;
+  let num = 0, den = 0; xs.forEach((x, i) => { num += (x - mx) * (ys[i] - my); den += (x - mx) ** 2; });
+  return den ? (num / den) / my : null;
+}
+function computeGoal(metric) {
+  const all = metricPoints(metric); if (!all.length) return null;
+  const isS = metric === "maxhang", G = GOAL_LIT;
+  const lit = isS ? G.strengthRate : G.enduranceRate, lo = isS ? G.strengthMin : G.enduranceMin, hi = isS ? G.strengthMax : G.enduranceMax;
+  // finestra del blocco corrente: punti degli ultimi horizonWeeks
+  const last = all[all.length - 1];
+  const pts = all.filter(p => p.t >= last.t - G.horizonWeeks * 7 * DAY);
+  const base = pts[0], obs = regressRate(pts);
+  const rate = Math.min(hi, Math.max(lo, obs == null ? lit : 0.5 * lit + 0.5 * obs));
+  const best = Math.max(...pts.map(p => p.v));
+  let target = base.v * (1 + rate * G.horizonWeeks), due = base.t + G.horizonWeeks * 7 * DAY;
+  let reached = false;
+  if (best >= target) { reached = true; target = best * (1 + rate * G.horizonWeeks); due = last.t + G.horizonWeeks * 7 * DAY; }
+  const plateau = obs != null && obs <= 0 && (last.t - base.t) >= 21 * DAY;
+  return { base, best, last, target, due, rate, obs, lit, reached, plateau, edge: last.edge, pts: all };
+}
+function weekCount(offset = 0) {
+  const now = new Date(); const d = (now.getDay() + 6) % 7; const mon = new Date(now.getFullYear(), now.getMonth(), now.getDate() - d - 7 * offset).getTime();
+  return S.history.filter(h => { const t = new Date(h.date).getTime(); return t >= mon && t < mon + 7 * DAY; }).length;
+}
+function nextTestDate() {
+  const tests = S.history.filter(h => h.items.some(i => i.metric && i.log && i.done));
+  const ref = tests.length ? new Date(tests[tests.length - 1].date).getTime() : (S.history.length ? new Date(S.history[0].date).getTime() : null);
+  return ref ? ref + GOAL_LIT.blockWeeks * 7 * DAY : null;
+}
+function goalsBanner() {
+  if (!S.settings.goals) return "";
+  const w = weekCount(), g = computeGoal("maxhang");
+  return `<div class="banner" onclick="setTab('stats')"><span>Settimana: <b>${w}/${GOAL_LIT.perWeek}</b> sedute</span>${g ? `<span>Forza: <b>${g.last.v.toFixed(0)}%</b> → ${g.target.toFixed(0)}% PC</span>` : `<span>Fai il <b>Test</b> per attivare i goal</span>`}</div>`;
+}
+
+/* ===== Calendario ===== */
+let calM = new Date(); calM.setDate(1);
+let calSel = null;
+function viewCal() {
+  const y = calM.getFullYear(), m = calM.getMonth(), first = (new Date(y, m, 1).getDay() + 6) % 7, days = new Date(y, m + 1, 0).getDate();
+  const byDay = {}; S.history.forEach(h => { const d = new Date(h.date); if (d.getFullYear() === y && d.getMonth() === m) (byDay[d.getDate()] = byDay[d.getDate()] || []).push(h); });
+  const marks = {};
+  if (S.settings.goals) {
+    const nt = nextTestDate(); if (nt) marks[new Date(nt).toDateString()] = "test";
+    const g = computeGoal("maxhang"); if (g) marks[new Date(g.due).toDateString()] = (marks[new Date(g.due).toDateString()] ? "test " : "") + "goal";
+  }
+  const today = new Date().toDateString();
+  let cells = ""; for (let i = 0; i < first; i++) cells += `<div></div>`;
+  for (let d = 1; d <= days; d++) {
+    const ds = new Date(y, m, d).toDateString(), h = byDay[d] || [];
+    cells += `<button class="day ${ds === today ? "today" : ""} ${calSel === ds ? "sel" : ""}" onclick="calSel='${ds}';render()"><span>${d}</span><i>${h.map(x => `<b class="${x.workout.includes("Test") || x.items.some(i => i.metric) ? "dt" : "dw"}"></b>`).join("")}${(marks[ds] || "").includes("test") ? `<b class="mt" title="Test consigliato"></b>` : ""}${(marks[ds] || "").includes("goal") ? "🎯" : ""}</i></button>`;
+  }
+  const sel = calSel ? S.history.filter(h => new Date(h.date).toDateString() === calSel) : [];
+  return `<div class="row between"><button class="ghost" onclick="calM.setMonth(calM.getMonth()-1);render()">◀</button><h3>${calM.toLocaleDateString("it-IT", { month: "long", year: "numeric" })}</h3><button class="ghost" onclick="calM.setMonth(calM.getMonth()+1);render()">▶</button></div>
+  <div class="cal">${["L", "M", "M", "G", "V", "S", "D"].map(x => `<div class="wd">${x}</div>`).join("")}${cells}</div>
+  <div class="legend"><span><b class="dw"></b>Allenamento</span><span><b class="dt"></b>Con test</span>${S.settings.goals ? `<span><b class="mt"></b>Test consigliato</span><span>🎯 Scadenza goal</span>` : ""}</div>
+  ${calSel ? `<h4>${new Date(calSel).toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long" })}</h4>${sel.length ? sel.map(sessionCard).join("") : `<p class="sub">Nessun allenamento.</p>`}` : ""}`;
+}
+function sessionCard(h) {
+  return `<div class="card"><div class="row between"><b>${esc(h.workout)}</b><span class="sub">${new Date(h.date).toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" })} · ${fmtL(h.dur)}${h.rpe ? " · RPE " + h.rpe : ""}${h.early ? " · interrotto" : ""}</span></div>
+  <ul class="mini">${h.items.filter(i => i.done).map(i => `<li>${esc(i.name)}${i.log ? ` — ${i.log.load != null ? (i.log.load >= 0 ? "+" : "") + i.log.load + " kg" : ""}${i.log.reps != null ? " · " + i.log.reps + " rip" : ""}${i.log.time != null ? " · " + i.log.time + " s" : ""}${i.log.edge ? " · " + i.log.edge + " mm" : ""}` : ""}</li>`).join("")}</ul>
+  <button class="ghost small danger" onclick="delSession('${h.id}')">Elimina</button></div>`;
+}
+function delSession(id) { confirmBox("Eliminare questa sessione?", "Elimina", () => { S.history = S.history.filter(h => h.id !== id); save(); render(); }); }
+
+/* ===== Statistiche ===== */
+function chart(pts, goal, unit) {
+  if (!pts.length) return "";
+  const W = 320, H = 150, pad = 28;
+  const xs = pts.map(p => p.t).concat(goal ? [goal.due] : []), ys = pts.map(p => p.v).concat(goal ? [goal.target] : []);
+  const x0 = Math.min(...xs), x1 = Math.max(...xs) || x0 + 1, y0 = Math.min(...ys) * 0.95, y1 = Math.max(...ys) * 1.05;
+  const X = t => pad + (W - pad - 8) * (x1 === x0 ? 0.5 : (t - x0) / (x1 - x0)), Y = v => H - 18 - (H - 30) * (v - y0) / (y1 - y0 || 1);
+  const line = pts.map(p => `${X(p.t).toFixed(1)},${Y(p.v).toFixed(1)}`).join(" ");
+  return `<svg viewBox="0 0 ${W} ${H}" class="chart">
+   <line x1="${pad}" y1="${H - 18}" x2="${W - 8}" y2="${H - 18}" class="ax"/>
+   <text x="2" y="${Y(y1 / 1.05) + 4}" class="tl">${(y1 / 1.05).toFixed(0)}</text><text x="2" y="${Y(y0 / 0.95) + 4}" class="tl">${(y0 / 0.95).toFixed(0)}</text>
+   ${goal ? `<line x1="${X(goal.base.t)}" y1="${Y(goal.base.v)}" x2="${X(goal.due)}" y2="${Y(goal.target)}" class="gl"/><circle cx="${X(goal.due)}" cy="${Y(goal.target)}" r="5" class="gp"/>` : ""}
+   <polyline points="${line}" class="ln"/>${pts.map(p => `<circle cx="${X(p.t)}" cy="${Y(p.v)}" r="3.5" class="pt"/>`).join("")}
+   <text x="${W - 8}" y="${H - 4}" text-anchor="end" class="tl">${unit}</text></svg>`;
+}
+function goalCard(metric, title, unit, fmtV) {
+  const g = computeGoal(metric);
+  if (!g) return `<div class="card"><b>${title}</b><p class="sub">Nessun dato. Esegui l'allenamento <b>Test</b> e registra il risultato.</p></div>`;
+  const pct = Math.max(0, Math.min(100, (g.best - g.base.v) / (g.target - g.base.v || 1) * 100));
+  return `<div class="card"><div class="row between"><b>${title}</b><span class="sub">presa ${g.edge ?? "?"} mm</span></div>
+  <div class="kpi"><div><small>Ultimo</small><b>${fmtV(g.last.v)}</b></div><div><small>Migliore</small><b>${fmtV(g.best)}</b></div>${S.settings.goals ? `<div><small>Goal ${new Date(g.due).toLocaleDateString("it-IT", { day: "numeric", month: "short" })}</small><b>${fmtV(g.target)}</b></div>` : ""}</div>
+  ${S.settings.goals ? `<div class="pbar"><i style="width:${pct}%"></i></div>
+  <p class="sub">Ritmo usato: <b>${(g.rate * 100).toFixed(1)}%/sett.</b> ${g.obs == null ? `(valore medio dagli RCT: ${(g.lit * 100).toFixed(1)}%/sett.; si adatterà dopo 3 misure in ≥2 settimane)` : `(media tra letteratura ${(g.lit * 100).toFixed(1)}% e il tuo andamento ${(g.obs * 100).toFixed(1)}%)`}.${g.reached ? " 🎉 Goal precedente raggiunto: nuovo obiettivo." : ""}${g.plateau ? " ⚠ Nessun progresso da 3+ settimane: le review suggeriscono di cambiare blocco (blocchi di ~5 settimane) o di fare una settimana di scarico." : ""}</p>` : ""}
+  ${chart(g.pts, S.settings.goals ? g : null, unit)}</div>`;
+}
+function viewStats() {
+  const H = S.history, n = H.length, tot = H.reduce((a, h) => a + h.dur, 0);
+  const weeks = [3, 2, 1, 0].map(o => weekCount(o));
+  let streak = 0; for (let o = 1; o < 52; o++) { if (weekCount(o) >= GOAL_LIT.perWeek) streak++; else break; } if (weekCount(0) >= GOAL_LIT.perWeek) streak++;
+  return `<div class="kpi big"><div><small>Allenamenti</small><b>${n}</b></div><div><small>Ore totali</small><b>${(tot / 3600).toFixed(1)}</b></div><div><small>Settimane ≥${GOAL_LIT.perWeek}</small><b>${streak}</b></div></div>
+  ${S.settings.goals ? `<div class="card"><b>Frequenza</b> <span class="sub">obiettivo ${GOAL_LIT.perWeek}/sett.</span>
+   <div class="weeks">${weeks.map((w, i) => `<div><i style="height:${Math.min(100, w / GOAL_LIT.perWeek * 100)}%" class="${w >= GOAL_LIT.perWeek ? "ok" : ""}"></i><small>${i === 3 ? "ora" : "-" + (3 - i)}</small><b>${w}</b></div>`).join("")}</div>
+   <p class="sub">Tutti gli RCT sul trave usati qui prevedevano 2 sedute a settimana. Nei periodi pieni, ridurre la frequenza mantenendo l'intensità permette di conservare le capacità.</p></div>` : ""}
+  ${goalCard("maxhang", "Forza massima dita (10 s)", "% peso corporeo", v => v.toFixed(0) + "%")}
+  ${goalCard("deadhang", "Resistenza dita (dead-hang)", "secondi", v => Math.round(v) + " s")}
+  ${S.settings.goals ? `<details class="card"><summary>Da dove vengono i goal</summary>${refHtml(`<p>Gli obiettivi stimano il progresso atteso, non lo predicono per te. Sono calcolati su un orizzonte di 8 settimane, la durata dell'intervento di López-Rivera [lopez2019].</p>
+  <ul><li><b>Forza:</b> ritmo base ≈1.7%/sett. (≈+17% in 10 settimane di trave [hermans2022]), con un tetto di 3.5%/sett. (+14% in 4 settimane [devise2022]).</li>
+  <li><b>Resistenza:</b> ritmo base ≈1.2%/sett. (dead-hang +12% in 10 settimane [hermans2022]), con un tetto di 5.6%/sett. (+45% in 8 settimane [lopez2019]).</li>
+  <li><b>Adattamento:</b> dopo 3 misure in almeno 2 settimane, il ritmo diventa la media tra letteratura e il tuo andamento (regressione lineare), sempre entro questi limiti.</li>
+  <li><b>Test consigliato</b> ogni ~5 settimane, in linea con i blocchi di periodizzazione suggeriti da Saeterbakken et al. [saeter2024].</li>
+  <li>I progressi sono attesi soprattutto nei climber intermedi e avanzati, e diminuiscono con il livello [saeter2024].</li></ul>`)}<ol class="srcs">${["lopez2019", "hermans2022", "devise2022", "saeter2024"].map(k => `<li id="src-${k}">${esc(SOURCES[k].c)} <a href="${SOURCES[k].u}" target="_blank" rel="noopener">link</a></li>`).join("")}</ol></details>` : ""}`;
+}
+
+/* ===== Impostazioni ===== */
+function viewSettings() {
+  const s = S.settings;
+  const sw = (k, l, d) => `<label class="sw"><div><b>${l}</b>${d ? `<small>${d}</small>` : ""}</div><input type="checkbox" ${s[k] ? "checked" : ""} onchange="S.settings.${k}=this.checked;save();render()"><span></span></label>`;
+  return `<div class="card">${sw("voice", "Guida vocale", "Annuncia esercizi, serie, recuperi e conto alla rovescia")}${sw("beeps", "Segnali acustici", "Bip negli ultimi 3 secondi")}${sw("vibrate", "Vibrazione", "")}${sw("wake", "Schermo sempre acceso", "Durante il timer")}${sw("goals", "Goal", "Obiettivi adattivi, banner e scadenze nel calendario")}</div>
+  <div class="card"><label class="fld"><span>Peso corporeo</span><input type="number" step="0.5" inputmode="decimal" value="${s.bw}" onchange="S.settings.bw=+this.value;save()"><em>kg</em></label>
+  <label class="fld"><span>Countdown iniziale</span><input type="number" inputmode="numeric" value="${s.prep}" onchange="S.settings.prep=Math.max(0,+this.value);save()"><em>s</em></label>
+  <label class="fld"><span>Tema</span><select onchange="S.settings.theme=this.value;save();applyTheme()"><option value="auto" ${s.theme === "auto" ? "selected" : ""}>Automatico</option><option value="dark" ${s.theme === "dark" ? "selected" : ""}>Scuro</option><option value="light" ${s.theme === "light" ? "selected" : ""}>Chiaro</option></select></label>
+  <button class="ghost wide" onclick="testAudio()">🔊 Prova audio</button></div>
+  <div class="card"><b>Dati</b><p class="sub">Tutto resta su questo dispositivo. Esporta un backup per spostarlo altrove.</p>
+  <button class="ghost wide" onclick="exportData()">Esporta backup (JSON)</button>
+  <label class="ghost wide filebtn">Importa backup<input type="file" accept="application/json" onchange="importData(this.files[0])"></label>
+  <button class="ghost wide danger" onclick="confirmBox('Cancellare tutti i dati (piani, storico, impostazioni)?','Cancella',()=>{S=defaultState();save();render()})">Cancella tutti i dati</button></div>
+  <p class="sub center">Presa · v1.0 · Le spiegazioni degli esercizi citano la letteratura (tocca “i”). Non sostituisce il parere di un medico o di un allenatore.</p>`;
+}
+function testAudio() { audioInit(); pickVoice(); T.muted = false; beep(880); setTimeout(() => beep(1320, .2), 250); say("Prova audio. Tre, due, uno, via!"); }
+function exportData() { const b = new Blob([JSON.stringify(S, null, 1)], { type: "application/json" }); const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = `presa-backup-${new Date().toISOString().slice(0, 10)}.json`; a.click(); }
+function importData(f) { if (!f) return; const r = new FileReader(); r.onload = () => { try { const d = JSON.parse(r.result); if (!d.settings || !d.history) throw 0; S = Object.assign(defaultState(), d); save(); render(); toast("Backup importato"); } catch (e) { toast("File non valido"); } }; r.readAsText(f); }
+function applyTheme() { const t = S.settings.theme; document.documentElement.dataset.theme = t === "auto" ? (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark") : t; }
+
+/* ===== UI helpers: sheet, dialog, toast ===== */
+function sheet(html, wide) { $("#sheetBody").innerHTML = html; $("#sheet").classList.add("show"); $("#sheet").classList.toggle("wide", !!wide); $("#sheetBody").scrollTop = 0; }
+function closeSheet() { $("#sheet").classList.remove("show"); }
+function confirmBox(msg, ok, cb) { const d = $("#dlg"); d.innerHTML = `<p>${esc(msg)}</p><div class="row end"><button class="ghost" onclick="this.closest('dialog').close()">Annulla</button><button class="big" id="dlgOk">${esc(ok)}</button></div>`; $("#dlgOk").onclick = () => { d.close(); cb(); }; d.showModal(); }
+function promptBox(msg, val, cb) { const d = $("#dlg"); d.innerHTML = `<p>${esc(msg)}</p><input id="dlgIn" value="${esc(val)}"><div class="row end"><button class="ghost" onclick="this.closest('dialog').close()">Annulla</button><button class="big" id="dlgOk">OK</button></div>`; const go = () => { const v = $("#dlgIn").value.trim(); if (!v) return; d.close(); cb(v); }; $("#dlgOk").onclick = go; $("#dlgIn").onkeydown = e => e.key === "Enter" && go(); d.showModal(); $("#dlgIn").select(); }
+let toastT; function toast(m) { const t = $("#toast"); t.textContent = m; t.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), 2200); }
+
+/* ===== Avvio ===== */
+load(); applyTheme(); render();
+try { speechSynthesis.onvoiceschanged = pickVoice; pickVoice(); } catch (e) { }
+matchMedia("(prefers-color-scheme: light)").addEventListener?.("change", applyTheme);
+$("#sheet").addEventListener("click", e => { if (e.target.id === "sheet") closeSheet(); });
+if ("serviceWorker" in navigator && location.protocol === "https:" && !/claude|artifact/.test(location.host)) navigator.serviceWorker.register("sw.js").catch(() => { });
+
+</script>
+</body>
+</html>
